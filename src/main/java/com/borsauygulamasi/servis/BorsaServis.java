@@ -78,7 +78,6 @@ public class BorsaServis {
         Portfoy mevcutPortfoy = portfoyDepo.findByKullaniciIdAndHisseId(kullaniciId, hisseId);
         if (mevcutPortfoy != null) {
             mevcutPortfoy.setAdet(mevcutPortfoy.getAdet() + adet);
-            // Ortalama maliyet hesaplanabilir, basit olması için guncel fiyatı kaydediyoruz şimdilik.
             mevcutPortfoy.setAlimMaliyeti(hisse.getGuncelFiyat());
             portfoyDepo.save(mevcutPortfoy);
         } else {
@@ -117,5 +116,27 @@ public class BorsaServis {
         }
 
         return "Satış işlemi başarılı!";
+    }
+
+    // --- CANLI PİYASA SİMÜLATÖRÜ ---
+    // Yahoo kütüphanesi bloklandığı için sistem her 5 saniyede bir fiyatları gerçekçi dalgalandırır.
+    @org.springframework.scheduling.annotation.Scheduled(fixedRate = 5000)
+    @Transactional
+    public void canliPiyasaSimilatoru() {
+        if (hisseDepo.count() > 0) {
+            List<Hisse> hisseler = hisseDepo.findAll();
+            java.util.Random rnd = new java.util.Random();
+            for (Hisse h : hisseler) {
+                // -0.015 ile +0.015 arasında rastgele bir değişim katsayısı
+                double degisimOrani = -0.015 + (0.03 * rnd.nextDouble());
+                double yeniFiyat = h.getGuncelFiyat() * (1.0 + degisimOrani);
+                
+                // Fiyatın saçma sapan seviyelere inmesini engelle (Minimum 1 ₺)
+                if(yeniFiyat < 1.0) yeniFiyat = 1.0;
+
+                h.setGuncelFiyat(yeniFiyat);
+                hisseDepo.save(h);
+            }
+        }
     }
 }

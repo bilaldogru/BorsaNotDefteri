@@ -5,18 +5,23 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+/**
+ * Hisse (Stock) modeli, piyasadaki bir hisse senedinin veritabanındaki karşılığıdır.
+ * Şirketin adını, sembolünü (Borsa Kodu) ve güncel fiyatını tutar.
+ */
 @Entity
 public class Hisse {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long id; // Veritabanındaki benzersiz kimlik numarası (Otomatik artar)
 
-    private String sembol;
-    private String sirketAdi;
-    private Double guncelFiyat;
+    private String sembol; // Hissenin Borsa Sembolü (Örn: THYAO, ASELS)
+    private String sirketAdi; // Hissenin ait olduğu Şirket Adı
+    private Double guncelFiyat; // Hissenin o anki piyasa değeri / fiyatı
 
     public Hisse() {
+        // JPA/Hibernate'in veritabanından veri çekerken sınıfı yaratabilmesi için boş kurucu metod zorunludur.
     }
 
     public Hisse(String sembol, String sirketAdi, Double guncelFiyat) {
@@ -24,6 +29,8 @@ public class Hisse {
         this.sirketAdi = sirketAdi;
         this.guncelFiyat = guncelFiyat;
     }
+
+    // Aşağıdaki kısımlar alanlara (değişkenlere) erişmek ve onları ayarlamak için Get / Set metodlarıdır:
 
     public Long getId() {
         return id;
